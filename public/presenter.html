@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRCodeAttend - Classroom Presenter</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Load QRCode.js from CDN for frontend canvas-based QR drawing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="glass-container">
+    <a href="index.html" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      Back to Portals
+    </a>
+
+    <header>
+      <h1>Lecture Presenter</h1>
+      <span class="badge badge-success" id="session-badge">Active Session</span>
+    </header>
+
+    <!-- STEP 1: SELECT SESSIONS TO PRESENT -->
+    <div id="setup-section" class="card" style="max-width: 600px; margin: 0 auto 30px auto;">
+      <h2>Choose Lecture Session</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.95rem;">
+        Select an active session from the dropdown to project the QR code on the lecture screen.
+      </p>
+      <div class="form-group">
+        <label for="sessions-dropdown">Active Sessions</label>
+        <select id="sessions-dropdown">
+          <!-- Options populated dynamically -->
+        </select>
+      </div>
+      <button id="start-presenting-btn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+        Start Presentation
+      </button>
+    </div>
+
+    <!-- STEP 2: ACTIVE PRESENTATION SCREEN -->
+    <div id="presentation-section" style="display: none;">
+      <div class="grid-2">
+        <!-- QR Code display card -->
+        <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+          <h2 id="proj-session-title" style="margin-bottom: 5px;">Lecture Session</h2>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;">
+            Scan this QR code using your student portal check-in tool to mark attendance.
+          </p>
+
+          <div id="qrcode-canvas" class="qr-box">
+            <!-- Canvas target -->
+          </div>
+
+          <!-- Rotator Timer Bar -->
+          <div class="timer-bar-container" style="width: 100%; max-width: 260px;">
+            <div class="timer-bar-fill" id="timer-bar-fill"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; width: 100%; max-width: 260px; font-size: 0.75rem; margin-top: 4px; color: var(--text-secondary);">
+            <span>Dynamic Refresh</span>
+            <span id="timer-seconds">10s</span>
+          </div>
+
+          <button id="stop-presentation-btn" class="btn btn-secondary" style="margin-top: 30px; width: 100%; max-width: 300px;">
+            Close Projection
+          </button>
+        </div>
+
+        <!-- Attendance Stats and Feed -->
+        <div>
+          <!-- Live count tally -->
+          <div class="stats-grid" style="grid-template-columns: 1fr;">
+            <div class="stat-card" style="text-align: center; background: rgba(59, 130, 246, 0.05); border-color: rgba(59, 130, 246, 0.15);">
+              <span class="label">Total Checked In</span>
+              <span class="value" id="checked-in-count" style="color: #60a5fa;">0</span>
+              <span class="badge badge-success" style="align-self: center; margin-top: 10px;">Listening for checkins...</span>
+            </div>
+          </div>
+
+          <!-- Real-time scroll list -->
+          <div class="card" style="height: 330px; display: flex; flex-direction: column;">
+            <h3 style="margin-bottom: 15px;">Recent Logins</h3>
+            <div id="empty-feed-msg" style="color: var(--text-secondary); text-align: center; margin: auto; font-size: 0.95rem;">
+              No scans recorded yet. Project QR code to initiate check-in.
+            </div>
+            <div id="scanned-students-list" class="list-group" style="overflow-y: auto; flex-grow: 1; display: none;">
+              <!-- Student list elements injected here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/presenter.js"></script>
+</body>
+</html>

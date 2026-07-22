@@ -1,0 +1,47 @@
+[
+  {
+    "id": "sess_49a2de61",
+    "title": "Computer Science 101",
+    "latitude": 13.590698,
+    "longitude": 74.68518100000001,
+    "radius": 100,
+    "active": true,
+    "createdAt": "2026-07-04T13:56:59.868Z"
+  },
+  {
+    "id": "sess_796bf925",
+    "title": "ABCBD",
+    "latitude": 13.590698,
+    "longitude": 74.68518100000001,
+    "radius": 50,
+    "active": true,
+    "createdAt": "2026-07-04T14:31:16.490Z"
+  },
+  {
+    "id": "sess_953eb562",
+    "title": "Chemistry 101",
+    "latitude": 12.9715987,
+    "longitude": 77.5945627,
+    "radius": 50,
+    "active": true,
+    "createdAt": "2026-07-04T15:57:17.479Z"
+  },
+  {
+    "id": "sess_1f80319c",
+    "title": "Test Session",
+    "latitude": 12.9715987,
+    "longitude": 77.5945627,
+    "radius": 50,
+    "active": true,
+    "createdAt": "2026-07-15T19:46:41.057Z"
+  },
+  {
+    "id": "sess_2243d0e2",
+    "title": "dsfsd",
+    "latitude": 12.9715987,
+    "longitude": 77.5945627,
+    "radius": 50,
+    "active": true,
+    "createdAt": "2026-07-04T16:28:46.495Z"
+  }
+]

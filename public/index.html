@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRCodeAttend - Proxy-Free Attendance Web System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="glass-container">
+    <header style="flex-direction: column; text-align: center; border: none; margin-bottom: 20px;">
+      <h1 style="font-size: 3rem; margin-bottom: 10px;">QRCodeAttend</h1>
+      <p style="color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+        A Dynamic Time & Proxy-Free Attendance Tracking Web Application. Secure, real-time, and location-verified.
+      </p>
+    </header>
+
+    <div class="hub-grid" id="hub-container">
+      <!-- Student Portal -->
+      <a href="student.html">
+        <div class="hub-card">
+          <div class="hub-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </div>
+          <h3>Student Portal</h3>
+          <p>Scan the lecture QR code, verify physical classroom presence, and record attendance instantly.</p>
+          <div style="margin-top: 15px;" class="badge badge-info">Requires Camera & GPS</div>
+        </div>
+      </a>
+
+      <!-- Admin Management Portal -->
+      <a href="admin.html">
+        <div class="hub-card">
+          <div class="hub-icon" style="color: #fbbf24; background: rgba(251, 191, 36, 0.1);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </div>
+          <h3>Admin Control Portal</h3>
+          <p>Create lecture sessions, manage locations, analyze attendance trends, and review proxy warning reports.</p>
+          <div style="margin-top: 15px;" class="badge badge-warning">System Config</div>
+        </div>
+      </a>
+    </div>
+
+    <footer style="margin-top: 50px; text-align: center; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--card-border); padding-top: 20px;">
+      QRCodeAttend Systems &copy; 2026. Designed for academic and corporate transparency.
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+      if (currentUser) {
+        if (currentUser.role === 'student') {
+          window.location.href = 'student.html';
+        } else if (currentUser.role === 'admin') {
+          window.location.href = 'admin.html';
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRCodeAttend - Student Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Load HTML5 QR Code Scanner Library from CDN -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+  <div class="glass-container" style="max-width: 600px;">
+    <a href="index.html" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      Back to Portals
+    </a>
+
+    <header>
+      <h1 id="portal-title">Student Check-In</h1>
+      <span class="badge badge-info" id="status-badge">Awaiting Login</span>
+    </header>
+
+    <!-- STEP 1: AUTHENTICATION / LOGIN -->
+    <div id="login-section">
+      <div class="card">
+        <h2 style="margin-bottom: 10px;">Student Access</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">
+          Log in with your credentials. Your account will automatically bind to this device.
+        </p>
+        <div id="login-error" class="alert alert-danger" style="display: none;"></div>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter username" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter password" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Log In</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--text-secondary);">
+          Don't have an account? <a href="#" id="toggle-register" style="color: #60a5fa; text-decoration: underline;">Register here</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- STEP 2: AUTHENTICATION / REGISTER -->
+    <div id="register-section" style="display: none;">
+      <div class="card">
+        <h2 style="margin-bottom: 10px;">Student Registration</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">
+          Create your profile to start tracking attendance. All profiles are bound to the hardware used for registration.
+        </p>
+        <div id="register-error" class="alert alert-danger" style="display: none;"></div>
+        <form id="register-form">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" placeholder="First and last name" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-username">Username</label>
+            <input type="text" id="reg-username" placeholder="Choose a unique username" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" placeholder="Create password" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-course">Course Name</label>
+            <input type="text" id="reg-course" placeholder="e.g. B.Sc Computer Science" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-contact">Contact / Phone Number</label>
+            <input type="text" id="reg-contact" placeholder="e.g. 555-0201" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Register Profile</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--text-secondary);">
+          Already have an account? <a href="#" id="toggle-login" style="color: #60a5fa; text-decoration: underline;">Log in here</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- STEP 3: MAIN PORTAL DASHBOARD -->
+    <div id="dashboard-section" style="display: none;">
+      <div class="card" style="text-align: center; margin-bottom: 30px; border-color: rgba(59, 130, 246, 0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div style="text-align: left;">
+            <div style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Active Student</div>
+            <h3 id="student-name" style="font-size: 1.3rem;">Jane Doe</h3>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">ID: <span id="student-id">---</span></span>
+          </div>
+          <button id="logout-btn" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.9rem;">Log Out</button>
+        </div>
+
+        <div style="border-top: 1px solid var(--card-border); padding-top: 20px; text-align: left;">
+          <!-- GPS Coords Status -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <label style="margin-bottom: 0;">GPS Location Lock</label>
+              <button id="refresh-gps-btn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">🔄 Update Location</button>
+            </div>
+            <div style="background: rgba(0,0,0,0.25); padding: 12px; border-radius: 10px; border: 1px solid var(--card-border);">
+              <div id="gps-coordinates" style="font-size: 0.9rem; font-family: monospace; font-weight: 500;">Locating device...</div>
+              <div id="gps-accuracy" style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Requesting hardware parameters...</div>
+            </div>
+          </div>
+
+          <!-- Session selection -->
+          <div class="form-group">
+            <label for="active-sessions-select">Active Lecture Session</label>
+            <select id="active-sessions-select">
+              <option value="" disabled selected>Loading active lectures...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Attendance Action and Result -->
+        <div id="checkin-result" class="alert" style="display: none; text-align: left; margin-top: 20px;"></div>
+
+        <!-- Camera Area -->
+        <button id="start-scanner-btn" class="btn btn-primary" style="width: 100%; margin-top: 20px; height: 50px;">
+          📷 Open QR Code Scanner
+        </button>
+
+        <div id="scanner-container" style="display: none; margin-top: 20px;">
+          <div class="scanner-viewport">
+            <div id="camera-reader" style="width: 100%; height: 100%;"></div>
+            <div class="scanner-overlay"></div>
+            <div class="scanner-laser"></div>
+          </div>
+          <button id="stop-scanner-btn" class="btn btn-danger" style="width: 100%;">
+            Cancel Scanning
+          </button>
+        </div>
+
+        <!-- DEVELOPER MOCK TOOLS -->
+        <div style="border-top: 1px solid var(--card-border); margin-top: 20px; padding-top: 20px;">
+          <a href="#" id="toggle-mock-tools" style="font-size: 0.8rem; color: var(--text-muted); text-decoration: underline;">
+            Developer Mock Input (If camera/GPS is unavailable)
+          </a>
+          <div id="mock-tools-panel" style="display: none; margin-top: 15px; text-align: left;">
+            <div class="form-group">
+              <label for="mock-token">Mock QR String / Token</label>
+              <input type="text" id="mock-token" placeholder="Paste signature token or scan result here">
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="mock-lat">Mock Latitude</label>
+                <input type="number" step="any" id="mock-lat" placeholder="e.g. 12.971598">
+              </div>
+              <div class="form-group">
+                <label for="mock-lon">Mock Longitude</label>
+                <input type="number" step="any" id="mock-lon" placeholder="e.g. 77.594562">
+              </div>
+            </div>
+            <button id="submit-mock-checkin" class="btn btn-secondary" style="width: 100%;">Submit Mock Presence</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footnote -->
+    <footer style="margin-top: 30px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+      Your physical device UUID: <span id="device-uuid" style="font-family: monospace;">---</span>
+    </footer>
+  </div>
+
+  <script src="js/student.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+[
+  {
+    "id": "admin-1",
+    "username": "admin",
+    "name": "System Administrator",
+    "password": "admin",
+    "role": "admin",
+    "deviceId": null,
+    "course": null,
+    "contactNumber": "555-0100",
+    "fullName": "System Administrator",
+    "passwordHash": "$2b$10$AbavCbCZb8XybgOlYVrZJ.Nkrz4YKTZRBJw8xYnRlNmagNSMhwjgW"
+  },
+  {
+    "id": "stud-1",
+    "username": "student1",
+    "name": "Alex Mercer",
+    "password": "123",
+    "role": "student",
+    "deviceId": "device_bg42zmbszja8a256niiih",
+    "course": "Computer Science",
+    "contactNumber": "555-0201",
+    "fullName": "Alex Mercer",
+    "passwordHash": "$2b$10$wTWtfZouo3orIVunwnkY5ukUcq0V2LlDMdBytpIbblwXvy6T9rLjW"
+  },
+  {
+    "id": "stud-2",
+    "username": "student2",
+    "name": "Jane Doe",
+    "password": "123",
+    "role": "student",
+    "deviceId": null,
+    "course": "Chemistry",
+    "contactNumber": "555-0202",
+    "fullName": "Jane Doe",
+    "passwordHash": "$2b$10$lbicxjWo0BsBvkJhmPyjTusDewYNmocNpHmySdkV5T5WTtz933iMW"
+  },
+  {
+    "id": "user_e3e3ed69",
+    "username": "adm",
+    "name": "admin",
+    "password": "admin",
+    "role": "admin",
+    "deviceId": null,
+    "course": null,
+    "contactNumber": "12333",
+    "fullName": "admin",
+    "passwordHash": "$2b$10$93ru4pOjgucMAupnCqPHZ.Puqt/WpbOT8./NynsACxKEFIl6JftdW"
+  },
+  {
+    "id": "user_e600ba48",
+    "username": "teststudent",
+    "fullName": "Test Student",
+    "passwordHash": "$2b$10$5gAfj0By/2890oyn82jvsOmzCsfkWsxre9/woMP6HuLfcvsg.UXBG",
+    "role": "student",
+    "deviceId": "device_bg42zmbszja8a256niiih",
+    "course": "B.Sc Computer Science",
+    "department": null,
+    "contactNumber": "+1234567890"
+  },
+  {
+    "id": "user_3463944c",
+    "username": "testadmin",
+    "fullName": "Test Admin",
+    "passwordHash": "$2b$10$xDVnlLKv9UONKtQcsRM4d.729etWFFEOEMIlnYnAPl1lGfqExTqRG",
+    "role": "admin",
+    "deviceId": null,
+    "course": null,
+    "department": "IT Department",
+    "contactNumber": "+1234567890"
+  },
+  {
+    "id": "user_4c27a878",
+    "username": "stu",
+    "fullName": "Student1",
+    "passwordHash": "$2b$10$aUByZC4PKlt7ZBKJ26uoq.bSYAp7y5sUF4/1WIB1Yq94alKW5jJbW",
+    "role": "student",
+    "deviceId": "device_bg42zmbszja8a256niiih",
+    "course": "msc",
+    "department": null,
+    "contactNumber": "123333"
+  },
+  {
+    "id": "user_9c316f2f",
+    "username": "ab",
+    "name": "abcd",
+    "password": "1234",
+    "role": "admin",
+    "deviceId": null,
+    "course": null,
+    "contactNumber": "112-1113"
+  }
+]

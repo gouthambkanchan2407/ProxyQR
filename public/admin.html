@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRCodeAttend - Administration Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Load Chart.js from CDN for premium analytical graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Load QRCode.js from CDN for frontend canvas-based QR drawing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="glass-container">
+    <a href="index.html" class="back-link" id="admin-back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      Back to Portals
+    </a>
+
+    <header>
+      <div>
+        <h1>System Administration</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Configure attendance scopes, analyze security logs, and monitor proxy alerts.</p>
+      </div>
+      <span class="badge badge-warning" id="admin-badge">Admin Mode</span>
+    </header>
+
+    <!-- STEP 1: ADMIN LOGIN -->
+    <div id="admin-login-section">
+      <div class="card" style="max-width: 500px; margin: 0 auto;">
+        <h2 style="margin-bottom: 10px;">Admin Access</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">
+          Log in with your administrator credentials.
+        </p>
+        <div id="admin-login-error" class="alert alert-danger" style="display: none;"></div>
+        <form id="admin-login-form">
+          <div class="form-group">
+            <label for="admin-username">Username</label>
+            <input type="text" id="admin-username" placeholder="Enter admin username" required>
+          </div>
+          <div class="form-group">
+            <label for="admin-password">Password</label>
+            <input type="password" id="admin-password" placeholder="Enter admin password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Log In</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--text-secondary);">
+          Need an admin account? <a href="#" id="toggle-admin-register" style="color: #60a5fa; text-decoration: underline;">Register here</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- STEP 2: ADMIN REGISTER -->
+    <div id="admin-register-section" style="display: none;">
+      <div class="card" style="max-width: 500px; margin: 0 auto;">
+        <h2 style="margin-bottom: 10px;">Admin Registration</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">
+          Create a new system administrator account.
+        </p>
+        <div id="admin-register-error" class="alert alert-danger" style="display: none;"></div>
+        <form id="admin-register-form">
+          <div class="form-group">
+            <label for="admin-reg-name">Full Name</label>
+            <input type="text" id="admin-reg-name" placeholder="First and last name" required>
+          </div>
+          <div class="form-group">
+            <label for="admin-reg-username">Username</label>
+            <input type="text" id="admin-reg-username" placeholder="Choose a unique username" required>
+          </div>
+          <div class="form-group">
+            <label for="admin-reg-password">Password</label>
+            <input type="password" id="admin-reg-password" placeholder="Create password" required>
+          </div>
+          <div class="form-group">
+            <label for="admin-reg-contact">Contact / Phone Number</label>
+            <input type="text" id="admin-reg-contact" placeholder="e.g. 555-0100" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Register Admin</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--text-secondary);">
+          Already have an account? <a href="#" id="toggle-admin-login" style="color: #60a5fa; text-decoration: underline;">Log in here</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- STEP 3: MAIN ADMIN DASHBOARD -->
+    <div id="admin-dashboard-section" style="display: none;">
+      <!-- STATISTICS HIGHLIGHT BLOCK -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="label">Registered Students</span>
+          <span class="value" id="stat-students">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="label">Total Sessions</span>
+          <span class="value" id="stat-sessions">0</span>
+        </div>
+        <div class="stat-card" id="card-verified" style="cursor: pointer; transition: all 0.2s ease;">
+          <span class="label">Verified Check-ins</span>
+          <span class="value" id="stat-verified" style="color: #10b981;">0</span>
+        </div>
+        <div class="stat-card" id="card-flagged" style="cursor: pointer; transition: all 0.2s ease;">
+          <span class="label">Flagged Warnings</span>
+          <span class="value" id="stat-flagged" style="color: #ef4444;">0</span>
+        </div>
+      </div>
+
+      <!-- MAIN TAB LAYOUT CONTAINER -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <!-- TAB SELECT BUTTONS -->
+        <div style="display: flex; gap: 10px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; flex-wrap: wrap;">
+          <button class="btn btn-secondary tab-btn active" data-tab="sessions-tab">Sessions Management</button>
+          <button class="btn btn-secondary tab-btn" data-tab="attendance-tab">Attendance Registry</button>
+          <button class="btn btn-secondary tab-btn" data-tab="presenter-tab">Presenter Screen</button>
+          <button class="btn btn-secondary tab-btn" data-tab="security-tab">Security Audit Log</button>
+          <button class="btn btn-secondary tab-btn" data-tab="users-tab">Student DB</button>
+          <button class="btn btn-secondary tab-btn" data-tab="analytics-tab">Analytics Breakdown</button>
+          <button id="admin-logout-btn" class="btn btn-danger" style="margin-left: auto; padding: 10px 20px; font-size: 0.9rem;">Logout</button>
+        </div>
+
+        <!-- TAB 1: SESSIONS MANAGEMENT -->
+        <div id="sessions-tab" class="tab-content">
+          <div class="grid-2">
+            <!-- Form Card -->
+            <div class="card">
+              <h2>Launch Lecture Session</h2>
+              <form id="create-session-form">
+                <div class="form-group">
+                  <label for="sess-title">Lecture Title</label>
+                  <input type="text" id="sess-title" placeholder="e.g. Computer Science 101" required>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label for="sess-lat">Latitude</label>
+                    <input type="number" step="any" id="sess-lat" placeholder="e.g. 12.971598" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="sess-lon">Longitude</label>
+                    <input type="number" step="any" id="sess-lon" placeholder="e.g. 77.594562" required>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                  <button type="button" id="get-admin-gps-btn" class="btn btn-secondary" style="flex: 1; font-size: 0.85rem; padding: 10px;">
+                    🛰️ Get Device GPS
+                  </button>
+                  <button type="button" id="use-default-gps-btn" class="btn btn-secondary" style="flex: 1; font-size: 0.85rem; padding: 10px;">
+                    📍 Use Default Coordinates
+                  </button>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label id="map-radius-lbl" for="sess-radius">Radius: 50m</label>
+                    <input type="range" id="sess-radius" min="10" max="500" step="5" value="50">
+                  </div>
+                  <div class="form-group">
+                    <label for="sess-duration">Duration (Minutes)</label>
+                    <input type="number" id="sess-duration" placeholder="e.g. 60" min="1" max="480" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">🚀 Launch Session</button>
+              </form>
+            </div>
+
+            <!-- Table Card -->
+            <div class="card">
+              <h2>Active / Historic Sessions</h2>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Date</th>
+                      <th>Radius</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sessions-table-body">
+                    <tr>
+                      <td colspan="5" style="text-align: center; color: var(--text-secondary);">No lecture sessions created yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ATTENDANCE REGISTRY -->
+        <div id="attendance-tab" class="tab-content" style="display: none;">
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+              <h2>Lecture Attendance Log Registry</h2>
+              <div style="display: flex; gap: 12px; align-items: center;">
+                <select id="attendance-session-select" style="min-width: 250px;">
+                  <option value="" disabled selected>Select a lecture...</option>
+                </select>
+                <button id="export-csv-btn" class="btn btn-secondary" style="padding: 10px 18px;" disabled>
+                  📥 Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student Name</th>
+                    <th>Time Scanned</th>
+                    <th>GPS Geofence Offset</th>
+                    <th>Device Signature</th>
+                    <th>Audit Status</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-table-body">
+                  <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-secondary);">Select a session above to view logs.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PRESENTER SCREEN (INTEGRATED) -->
+        <div id="presenter-tab" class="tab-content" style="display: none;">
+          <div id="setup-section" class="card" style="max-width: 600px; margin: 0 auto 30px auto;">
+            <h2>Choose Lecture Session</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.95rem;">
+              Select an active session from the dropdown to project the QR code on the classroom screen.
+            </p>
+            <div class="form-group">
+              <label for="sessions-dropdown">Active Sessions</label>
+              <select id="sessions-dropdown">
+                <option value="" disabled selected>Loading active sessions...</option>
+              </select>
+            </div>
+            <button id="start-presenting-btn" class="btn btn-primary" style="width: 100%; height: 50px;" disabled>
+              📺 Open QR Projection
+            </button>
+          </div>
+
+          <div id="presentation-section" style="display: none;">
+            <div class="grid-2">
+              <!-- QR Code Card -->
+              <div class="qr-display-container">
+                <h2 id="proj-session-title" style="margin-bottom: 10px; font-size: 1.8rem; text-align: center;">Computer Science 101</h2>
+                <div class="badge badge-info" style="margin-bottom: 25px;">Scan to Mark Present</div>
+                
+                <div class="qr-box">
+                  <div id="qrcode-canvas"></div>
+                </div>
+
+                <div class="timer-bar-container">
+                  <div id="timer-bar-fill" class="timer-bar-fill"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.85rem; color: var(--text-secondary);">
+                  <span>Dynamic Rotating Key</span>
+                  <span id="timer-seconds">10s</span>
+                </div>
+
+                <button id="stop-presentation-btn" class="btn btn-secondary" style="margin-top: 30px; width: 100%; max-width: 300px;">
+                  Close Projection
+                </button>
+              </div>
+
+              <!-- Live check-ins card -->
+              <div>
+                <div class="stats-grid" style="grid-template-columns: 1fr;">
+                  <div class="stat-card" style="text-align: center; background: rgba(59, 130, 246, 0.05); border-color: rgba(59, 130, 246, 0.15);">
+                    <span class="label">Total Checked In</span>
+                    <span class="value" id="checked-in-count" style="color: #60a5fa;">0</span>
+                    <span class="badge badge-success" style="align-self: center; margin-top: 10px;">Listening for checkins...</span>
+                  </div>
+                </div>
+
+                <div class="card" style="height: 330px; display: flex; flex-direction: column;">
+                  <h3 style="margin-bottom: 15px;">Recent Check-Ins</h3>
+                  <div id="empty-feed-msg" style="color: var(--text-secondary); text-align: center; margin: auto; font-size: 0.95rem;">
+                    No scans recorded yet. Project QR code to initiate check-in.
+                  </div>
+                  <div id="scanned-students-list" class="list-group" style="overflow-y: auto; flex-grow: 1; display: none;">
+                    <!-- Real-time scroll feed -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: SECURITY AUDIT LOG -->
+        <div id="security-tab" class="tab-content" style="display: none;">
+          <div class="card">
+            <h2>Flagged Proxy Violations & Infractions</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.95rem;">
+              Reviews student sessions where distance limits, expired signature key tokens, or device lock mismatches were flagged.
+            </p>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Flagged Student</th>
+                    <th>Infraction Alert</th>
+                    <th>Device UUID Reference</th>
+                    <th>Lecture Session</th>
+                    <th>Mitigation Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="proxy-table-body">
+                  <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-secondary);">No proxy infractions reported!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: STUDENT DB -->
+        <div id="users-tab" class="tab-content" style="display: none;">
+          <div class="card">
+            <h2>Student Enrollment database</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.95rem;">
+              Students bind to the first device used to log in. Resettable below for registration on new hardware.
+            </p>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student Name</th>
+                    <th>Course & Contact</th>
+                    <th>Device Signature</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body">
+                  <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-secondary);">No student profiles found.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: ANALYTICS -->
+        <div id="analytics-tab" class="tab-content" style="display: none;">
+          <div class="card">
+            <h2>System Analytical Breakdown</h2>
+            <div class="grid-2">
+              <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px;">
+                <h3 style="font-size: 1rem; margin-bottom: 15px; text-align: center;">Checked In vs Flagged Attempts</h3>
+                <canvas id="ratioChart" height="200"></canvas>
+              </div>
+              <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px;">
+                <h3 style="font-size: 1rem; margin-bottom: 15px; text-align: center;">Session Attendance Percentage (%)</h3>
+                <canvas id="ratesChart" height="200"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT STUDENT MODAL -->
+  <div id="edit-student-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h2 style="margin-bottom: 15px;">Edit Student Profile</h2>
+      <form id="edit-student-form">
+        <input type="hidden" id="edit-student-id">
+        <div class="form-group">
+          <label for="edit-student-name">Full Name</label>
+          <input type="text" id="edit-student-name" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-student-username">Username</label>
+          <input type="text" id="edit-student-username" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-student-password">Password (Leave blank to keep current)</label>
+          <input type="password" id="edit-student-password" placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label for="edit-student-course">Course Name</label>
+          <input type="text" id="edit-student-course" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-student-contact">Contact Number</label>
+          <input type="text" id="edit-student-contact" required>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 20px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+          <button type="button" id="close-edit-modal-btn" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT SESSION MODAL -->
+  <div id="edit-session-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h2 style="margin-bottom: 15px;">Edit Lecture Session</h2>
+      <form id="edit-session-form">
+        <input type="hidden" id="edit-session-id">
+        <div class="form-group">
+          <label for="edit-session-title">Lecture Title</label>
+          <input type="text" id="edit-session-title" required>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="edit-session-lat">Latitude</label>
+            <input type="number" step="any" id="edit-session-lat" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-session-lon">Longitude</label>
+            <input type="number" step="any" id="edit-session-lon" required>
+          </div>
+        </div>
+        <button type="button" id="get-edit-gps-btn" class="btn btn-secondary" style="width: 100%; font-size: 0.85rem; padding: 10px; margin-bottom: 20px;">
+          🛰️ Update GPS to Current Location
+        </button>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="edit-session-radius">Radius (meters)</label>
+            <input type="number" id="edit-session-radius" min="10" max="500" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-session-duration">Duration (Minutes)</label>
+            <input type="number" id="edit-session-duration" min="1" max="480" required>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 20px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+          <button type="button" id="close-edit-session-modal-btn" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
